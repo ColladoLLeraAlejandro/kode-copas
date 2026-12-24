@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "lienzo.h"
 #include "letras.h"
 #include <math.h>
@@ -224,20 +225,26 @@ static void vuelca(const pintura_t *p)
         if (mn > mx) continue;
         int i0 = (int)acota(mn, (float)s_rx0, (float)s_rx1), i1 = (int)acota(mx + 2, (float)s_rx0, (float)s_rx1);
         uint16_t *fila = s_px + y * LZ_W; float suma = 0;
-        for (int i = i0; i < i1; i++) {
+        /* Por tramos: donde no hay borde la cobertura no cambia, y ahí va lo gordo de los píxeles. */
+        for (int i = i0; i < i1;) {
             suma += s_acc[i]; s_acc[i] = 0;
+            int f = i + 1; while (f < i1 && s_acc[f] == 0) f++;
             float c = fabsf(suma); int a = c >= 1 ? p->alfa : (int)(c * (float)p->alfa + 0.5f);
-            if (a <= 0) continue;
-            if (p->modo) {
-                float v;
-                if (p->modo == 1) v = p->ax * (float)i + p->ay * (float)y + p->k;
-                else {
-                    float dx = (float)i - p->cx, dy = (float)y - p->cy, q = (dx * dx + dy * dy) * p->ir2;
-                    v = p->v0 + p->dv * (q > 1 ? 1 : q);
-                }
-                if ((float)s_ruido[(((y - p->oy) & 63) << 6) | ((i - p->ox) & 63)] >= v * 255.0f) continue;
+            if (a <= 0) { i = f; continue; }
+            if (p->modo == 0) {
+                if (a >= 32) for (; i < f; i++) fila[i] = p->c;
+                else for (; i < f; i++) fila[i] = funde(fila[i], cx, a);
+                continue;
             }
-            fila[i] = a >= 32 ? p->c : funde(fila[i], cx, a);
+            const uint8_t *const ruido = &s_ruido[((y - p->oy) & 63) << 6];
+            const float dy = (float)y - p->cy, dy2 = dy * dy, ky = p->ay * (float)y;
+            for (; i < f; i++) {
+                float v;
+                if (p->modo == 1) v = p->ax * (float)i + ky + p->k;
+                else { float dx = (float)i - p->cx, q = (dx * dx + dy2) * p->ir2; v = p->v0 + p->dv * (q > 1 ? 1 : q); }
+                if ((float)ruido[(i - p->ox) & 63] >= v * 255.0f) continue;
+                fila[i] = a >= 32 ? p->c : funde(fila[i], cx, a);
+            }
         }
         for (int i = i1; i < i1 + 2 && i < LZ_W + 4; i++) s_acc[i] = 0;
         s_acc[s_rx0] = 0;

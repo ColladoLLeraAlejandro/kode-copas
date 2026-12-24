@@ -12,20 +12,6 @@ CONFIG_KODEOS_BOOT_ROLE_APP=y
 # bench.
 CONFIG_KODEOS_CONSOLE=y
 
-# No radio until the app needs one: it is the most expensive thing an app can
-# bring up for nothing. To turn the network on, delete the three lines below.
-CONFIG_KODEOS_RADIO=n
-
-# Turning AO_Radio off is not enough to keep esp-hosted out: kdrv depends on
-# esp_wifi_remote, whose presence makes ESP_HOSTED_ENABLED default to y, and
-# the component then installs a constructor that claims the SDMMC controller
-# before app_main. KODEOS_RADIO selects the symbol; Kconfig cannot express
-# "deselect", so a firmware that wants no radio says the opposite out loud.
-CONFIG_ESP_HOSTED_ENABLED=n
-
-# No radio, so no BLE host: the board file turns the NimBLE lines on.
-CONFIG_BT_ENABLED=n
-
 # The SDK's own log lines are compiled in at every level, and most of them are
 # INFO: a shipped app that will never print them can compile them away, which
 # is well over a hundred kB of format strings.
@@ -33,3 +19,14 @@ CONFIG_BT_ENABLED=n
 
 # La app dibuja y guarda desde la tarea principal.
 CONFIG_ESP_MAIN_TASK_STACK_SIZE=12288
+
+# Reposo y apagado (kode_rest, KODE_REST_CPU). El SDK los ata a la radio: se compila, pero sin wifi
+# ni Bluetooth nadie la enciende, y el C5 se queda parado. Así no importa qué versión lleve.
+CONFIG_KODEOS_RADIO=y
+CONFIG_KODEOS_C5_HOLD=y
+CONFIG_KODEOS_WIFI=n
+CONFIG_KODEOS_BLE=n
+CONFIG_BT_ENABLED=n
+CONFIG_KODE_LOWPOWER=y
+# El reposo lo decide la app, no el contador de inactividad del sistema.
+CONFIG_KODE_LOWPOWER_IDLE=n

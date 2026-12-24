@@ -1,6 +1,6 @@
 # Monta la imagen que arranca el emulador: cargador + tabla + la app en el primer hueco de app.
 import json, struct, sys, os
-o=os.path.expanduser('~/juegos/kode-copas/app/build/')
+o=os.path.expanduser('~/juegos/kode-copas/'+(os.environ.get('APP') or 'app')+'/build/')
 cfg=json.load(open(o+'config/sdkconfig.json')); rd=lambda p:open(o+p,'rb').read()
 t=rd('partition_table/partition-table.bin'); hueco=None
 for i in range(0,len(t),32):

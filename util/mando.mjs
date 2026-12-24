@@ -14,6 +14,10 @@ export class Kode {
   dedo(a, x, y) { const p = new Uint8Array(5), d = new DataView(p.buffer); p[0] = a; d.setUint16(1, x, true); d.setUint16(3, y, true); this.manda(0x80, p); }
   async toca(x, y, s = 0.4) { this.dedo(1, x, y); await espera(s); this.dedo(0, x, y); }
   async pulsa(n, s = 0.4) { this.manda(0x81, new Uint8Array([B[n]])); await espera(s); this.manda(0x81, new Uint8Array([0])); }
+  /* Mantiene el dedo o el botón hasta que la app lo note: el emulador va más lento si el Mac está ocupado. */
+  async _hasta(baja, sube, re, s) { const v = () => (this.log.match(re) || []).length, a = v(), f = Date.now() + s * 1000; baja(); while (v() <= a && Date.now() < f) await espera(0.05); sube(); if (v() <= a) throw new Error('no llegó ' + re); await espera(0.6); }
+  tocaHasta(x, y, re, s = 40) { return this._hasta(() => this.dedo(1, x, y), () => this.dedo(0, x, y), re, s); }
+  pulsaHasta(n, re, s = 40) { return this._hasta(() => this.manda(0x81, new Uint8Array([B[n]])), () => this.manda(0x81, new Uint8Array([0])), re, s); }
   async hasta(re, s = 60) { const f = Date.now() + s * 1000; while (Date.now() < f) { if (re.test(this.log)) return true; await espera(0.2); } throw new Error('no llegó ' + re + '\n' + this.log.slice(-1500)); }
   guardado() { const g = [...this.log.matchAll(/guardado: ([^\r\n]*)/g)].pop(); return g ? g[1].trim() : ''; }
   foto(ruta) { const o = Buffer.alloc(W * H * 3); for (let i = 0; i < W * H; i++) { const c = this.px[i]; o[i * 3] = (c >> 11) * 255 / 31; o[i * 3 + 1] = ((c >> 5) & 63) * 255 / 63; o[i * 3 + 2] = (c & 31) * 255 / 31; }

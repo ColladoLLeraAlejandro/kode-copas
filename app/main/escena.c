@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "escena.h"
 #include "lienzo.h"
 #include <math.h>
@@ -54,6 +55,9 @@ static float tramo01(float t, float a, float b) { return acota((t - a) / (b - a)
 static float suave(float t) { return t * t * (3 - 2 * t); }
 static float rebote(float t) { t = acota(t, 0, 1); return 1 + 2.7f * powf(t - 1, 3) + 1.7f * powf(t - 1, 2); }
 static float campana(float t) { return t <= 0 || t >= 1 ? 0 : sinf(PI_F * t); }
+
+static fila_t s_fila;
+void app_fila(fila_t f) { s_fila = f; }
 
 static int total(void) { return copas_total(&s_c); }
 
@@ -612,6 +616,12 @@ static void pantalla_cuenta(int64_t ahora)
     /* abajo: deshacer y agua */
     const bool sed = copas_desde_agua(&s_c) >= 2 && tot > 0; const float pul = sed ? 0.5f + 0.5f * sinf(s_t * 4) : 0;
     float p0 = campana(tramo01(s_pulsa_t[0], 0, 0.3f)), p1 = campana(tramo01(s_pulsa_t[1], 0, 0.3f));
+    if (s_fila != F_NORMAL) {
+        const char *m = s_fila == F_VISTA ? "Azul otra vez y apuntas" : "Me duermo. Azul dos veces";
+        lz_empieza(); lz_caja(24, 440, 362, 46, 23); lz_rellena(0x2F8FD0, 1);
+        lz_texto(m, 205, 473, lz_texto_cabe(m, 28, 330), 0, TINTA, 1, 0);
+        return;
+    }
     const float vivo = s_c.n ? 1.0f : 0.4f;
     lz_empieza(); lz_a(207, 448); lz_l(207, 490); lz_trazo(3, s_pal.borde, 0.4f, false);
     if (p0 > 0) { lz_empieza(); lz_caja(34, 440, 164, 50, 22); lz_rellena(CREMA, 0.35f * p0); }

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /* La cuenta: qué se ha bebido, cuándo y cuál es el tope. C puro, sin pantalla ni aparato. */
 #ifndef COPAS_H_
 #define COPAS_H_

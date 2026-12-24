@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Motor de dibujo vectorial con bordes suaves, sobre RGB565.
  * C puro: no sabe nada del Kode Dot (sirve igual en el Mac o en una web). */
 #ifndef LIENZO_H_
